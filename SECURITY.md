@@ -19,11 +19,24 @@ public issue with the details: a private advisory lets us fix before exposing wh
 the application installed. We reply in the advisory itself; a confirmed finding ships in the next
 release with its changelog note.
 
+**Sin cuenta de GitHub**, escribe a smartcode@apsolutions.company con «Seguridad» en el asunto.
+Cuenta qué versión usas, qué pasa y cómo repetirlo. No envíes contraseñas, tokens ni archivos
+personales. / **Without a GitHub account**, write to smartcode@apsolutions.company with "Security" in
+the subject. Say which version you use, what happens and how to repeat it. Do not send passwords,
+tokens or personal files.
+
+Si una vulnerabilidad se está explotando, se avisa a las autoridades en los plazos que fija el
+artículo 14 del Reglamento (UE) 2024/2847 cuando sea aplicable, y a quien usa la aplicación con un
+aviso de seguridad en este repositorio que dice qué hacer. / If a vulnerability is being exploited,
+the authorities are told within the deadlines of Article 14 of Regulation (EU) 2024/2847 where it
+applies, and the people who use the application through a security advisory in this repository that
+says what to do.
+
 ## Versiones con soporte / Supported versions
 
 | Versión / Version | Soporte / Supported |
 |---|---|
-| 0.1.x (MVP) | ✔ correcciones en la siguiente publicación / fixes in the next release |
+| 1.0.x | ✔ correcciones en la siguiente publicación / fixes in the next version |
 | anteriores / earlier | ✘ |
 
 ## La clave de firma de publicaciones / The release signing key

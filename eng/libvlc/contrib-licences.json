@@ -5,7 +5,7 @@
     "refuses a build that fetched anything this list does not name, and NOTICE-LibVLC-contribs.txt carries the text",
     "of every entry that ships. «headers-only» is code compiled in from headers without a library behind it."
   ],
-  "engine": "libvlc-3.0.23-nogpl.3",
+  "engine": "libvlc-3.0.23-nogpl.5",
   "sources": [
     {
       "tarball": "libpng-1.6.50.tar.xz",

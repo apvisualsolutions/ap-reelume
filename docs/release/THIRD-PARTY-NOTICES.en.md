@@ -43,11 +43,11 @@ asked for directly.
 | Tmds.DBus.Protocol | 0.94.1 | MIT |
 | BouncyCastle.Cryptography | 2.7.0 | MIT |
 | LibVLCSharp | 3.10.0 | LGPL-2.1-or-later |
-| LibVLC, built by AP Smart Code Solutions without GPL | 3.0.23-nogpl.3 | LGPL-2.1-or-later |
+| LibVLC, built by AP Smart Code Solutions without GPL | 3.0.23-nogpl.5 | LGPL-2.1-or-later |
 | GNU MP (GMP), inside four LibVLC plugins | 6.3.0 | LGPL-3.0-or-later, chosen from its dual licence with GPL-2.0-or-later |
 | GNU Nettle, inside four LibVLC plugins | 3.7.3 | LGPL-3.0-or-later, chosen from its dual licence with GPL-2.0-or-later |
 | LIVE555 Streaming Media, inside one LibVLC plugin | 2016.11.28 | LGPL-3.0-or-later |
-| The other third-party libraries inside the LibVLC plugins — FFmpeg, FreeType, libass, dav1d and 67 more | as built into libvlc-3.0.23-nogpl.3 | Each its own, permissive or LGPL-2.1-or-later; every one named with its licence, and its own text reproduced, in `licenses/NOTICE-LibVLC-contribs.txt` |
+| The other third-party libraries inside the LibVLC plugins — FFmpeg, FreeType, libass, dav1d and 67 more | as built into libvlc-3.0.23-nogpl.5 | Each its own, permissive or LGPL-2.1-or-later; every one named with its licence, and its own text reproduced, in `licenses/NOTICE-LibVLC-contribs.txt` |
 | Microsoft.Data.Sqlite | 10.0.10 | MIT |
 | Microsoft.Data.Sqlite.Core | 10.0.10 | MIT |
 | SQLitePCLRaw.bundle_e_sqlite3 | 2.1.11 | Apache-2.0 |
@@ -110,7 +110,7 @@ is not built either**, because both of VLC's decoders carry GPL code: `libzvbi_p
 library, two of whose files are `GPL-2.0-only` although its build recipe does not declare it, and
 `libtelx_plugin` says in its source that part of it was converted from a GPL decoder. Neither
 travels, nor does the library, and the same gate checks it in the binaries. This repository
-builds it as `libvlc-3.0.23-nogpl.3` and publishes it in the release `libvlc-3.0.23-nogpl.4`, pinned
+builds it as `libvlc-3.0.23-nogpl.5` and publishes it in the release `libvlc-3.0.23-nogpl.5`, pinned
 by the hash of each file. **It is modified**, and both
 modifications take GPL pieces out: the yadif deinterlacing algorithm from the `libdeinterlace` plugin,
 and the libdvdread library from the build script. The files touched say so in their header, with a

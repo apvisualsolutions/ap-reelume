@@ -94,7 +94,7 @@ licencias, las cuales prevalecen sobre esta en todo lo que se refiere a esos
 componentes, salvo los de NVIDIA, que regula la cláusula 4 bis. El inventario de
 esos componentes, la licencia de cada uno y el texto íntegro de cada licencia
 viajan dentro del paquete, en la carpeta «licenses/», y se relacionan en el
-fichero NOTICE.
+fichero «licenses/THIRD-PARTY-NOTICES.es.md».
 
 Nada de esta licencia limita ni pretende limitar los derechos que esas licencias
 de terceros le concedan a usted sobre esos componentes.
@@ -224,7 +224,7 @@ conforme a la ley.
 13. CONTACTO
 
 Carlos Armando Puche Martín, que opera como AP Smart Code Solutions —
-Santa Cruz de Tenerife, España.
+España.
 
 ===============================================================================
 AP REELUME LICENCE (English translation, for convenience only)
@@ -304,7 +304,8 @@ The Program incorporates third-party components governed by their own licences,
 which prevail over this one in everything concerning those components, except
 NVIDIA's, governed by clause 4 bis. The inventory of those components, the
 licence of each and the full text of each licence travel inside the package, in
-the `licenses/` folder, and are listed in the NOTICE file.
+the `licenses/` folder, and are listed in the file
+`licenses/THIRD-PARTY-NOTICES.en.md`.
 
 Nothing in this licence limits, or is intended to limit, the rights those
 third-party licences grant you over those components.
@@ -434,4 +435,4 @@ in accordance with the law.
 13. CONTACT
 
 Carlos Armando Puche Martín, trading as AP Smart Code Solutions —
-Santa Cruz de Tenerife, Spain.
+Spain.

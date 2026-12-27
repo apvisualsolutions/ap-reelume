@@ -43,24 +43,40 @@ jobs:
     permissions:
       contents: write
       actions: read
-      id-token: write
-      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       RUN_ID: ${{ inputs.run-id }}
       TAG: ${{ inputs.tag }}
     steps:
+      # The trees are downloaded by the application's build from the public repository, which is
+      # where libvlc.lock.json points, with the App token whose only permission is Contents on that
+      # repository, as release.yml does. Unlike an application release this one is published, not
+      # left as a draft: engine trees have needed no click since 2026-11-02,
+      # since a prerelease is never offered as an update and the build accepts only the bytes the
+      # lock file pins. The public repository's releases are immutable, so a published tag is final.
+      - id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.PUBLIC_RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLIC_RELEASE_APP_KEY }}
+          owner: apvisualsolutions
+          repositories: ap-reelume
+          permission-contents: write
+
       # Every property is asked for by name, and anything else is a refusal: the workflow, the
       # outcome, and a tag in the only shape the lock file accepts.
       - name: Check the run
         id: run
+        env:
+          PUBLIC_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -eu
           case "$TAG" in
             libvlc-[0-9]*.[0-9]*.[0-9]*-nogpl.[0-9]*) ;;
             *) echo "tag '$TAG' is not libvlc-<vlc version>-nogpl.<n>" >&2; exit 1 ;;
           esac
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || GH_TOKEN="$PUBLIC_TOKEN" gh release view "$TAG" --repo apvisualsolutions/ap-reelume >/dev/null 2>&1; then
             echo "release $TAG already exists: a published tree is never replaced" >&2; exit 1
           fi
           info=$(gh run view "$RUN_ID" --repo "$GITHUB_REPOSITORY" --json workflowName,status,conclusion,headSha)
@@ -175,26 +191,26 @@ jobs:
 
           (cd "$D" && sha512sum * > SHA512SUMS.txt && cat SHA512SUMS.txt)
 
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: |
-            ${{ runner.temp }}/libvlc-publish/dist/libvlc-nogpl-x64.zip
-            ${{ runner.temp }}/libvlc-publish/dist/libvlc-nogpl-arm64.zip
-            ${{ runner.temp }}/libvlc-publish/dist/${{ inputs.tag }}-source.tar
+      # No build provenance attestation: GitHub refuses it in a user-owned private repository
+      # ("Feature not available for user-owned private repositories", run 41436689129), which this
+      # one is since 2026-10-04. What names the bytes is the SHA-512 libvlc.lock.json pins, and
+      # fetch-libvlc.ps1 refuses any others.
 
-      - name: Publish the prerelease
+      # A prerelease of the public repository. It names no commit: the build's commit lives in the
+      # private one, so the tag is cut on the public main.
+      - name: Publish the prerelease in the public repository
         env:
-          BUILD_SHA: ${{ steps.run.outputs.sha }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -eu
           D="$RUNNER_TEMP/libvlc-publish/dist"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           LibVLC $TAG for Windows x64 and ARM64, built without GPL code. Not an application release.
 
-          Built, verified (eng/libvlc/verify-nogpl.ps1) and decoded (eng/libvlc/decode-probe.ps1) by run
-          https://github.com/$GITHUB_REPOSITORY/actions/runs/$RUN_ID at $BUILD_SHA.
-          Its corresponding source is $TAG-source.tar. SHA-512 of every asset in SHA512SUMS.txt.
+          Built, verified and decoded by the scripts in build/eng/libvlc of $TAG-source.tar, which is
+          the corresponding source of these trees. SHA-512 of every asset in SHA512SUMS.txt.
           EOF
-          gh release create "$TAG" "$D"/* --repo "$GITHUB_REPOSITORY" \
-            --target "$BUILD_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" \
-            --prerelease --latest=false
+          gh release create "$TAG" "$D"/* --repo apvisualsolutions/ap-reelume \
+            --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
+          gh release view "$TAG" --repo apvisualsolutions/ap-reelume --json isDraft,isPrerelease,assets \
+            --jq '"draft=\(.isDraft) prerelease=\(.isPrerelease) assets=\(.assets | length)"'

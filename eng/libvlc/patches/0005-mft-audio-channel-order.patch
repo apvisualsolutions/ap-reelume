@@ -1,0 +1,71 @@
+diff --git a/modules/codec/mft.c b/modules/codec/mft.c
+index 9b250f8..2429e64 100644
+--- a/modules/codec/mft.c
++++ b/modules/codec/mft.c
+@@ -10,6 +10,10 @@
+  * taken (and drained at the end of the stream) instead of one per packet, and HEVC is
+  * decoded the same way, so that Windows can decode the two without FFmpeg.
+  *
++ * Modified by AP Solutions on 2026-11-16: decoded audio is reordered from the order Media
++ * Foundation interleaves it in (WAVE) to VLC's own, so a 5.1 AAC no longer plays its centre
++ * and LFE on the rear speakers.
++ *
+  * This program is free software; you can redistribute it and/or modify it
+  * under the terms of the GNU Lesser General Public License as published by
+  * the Free Software Foundation; either version 2.1 of the License, or
+@@ -55,6 +59,7 @@
+ #include <vlc_common.h>
+ #include <vlc_plugin.h>
+ #include <vlc_codec.h>
++#include <vlc_aout.h>
+ #include "../packetizer/h264_nal.h"
+ #include "../packetizer/hevc_nal.h"
+ #define _VIDEOINFOHEADER_
+@@ -127,6 +132,20 @@ struct decoder_sys_t
+     /* What ProcessOutputStream has done so far, counted so a caller can ask it again until it
+      * has nothing left: one output per input packet left frames inside the decoder. */
+     unsigned output_events;
++
++    /* Audio only: Media Foundation hands the channels over in WAVE order, VLC's output expects its own. */
++    uint8_t chans_to_reorder;
++    uint8_t chan_table[AOUT_CHAN_MAX];
++};
++
++/* The order Media Foundation interleaves channels in: the order of their bits in a WAVE channel mask
++ * (front left, front right, front centre, LFE, back left, back right, back centre, side left, side right),
++ * named the way pi_channels_maps names them. */
++static const uint32_t pi_channels_wave[] =
++{
++    AOUT_CHAN_LEFT, AOUT_CHAN_RIGHT, AOUT_CHAN_CENTER, AOUT_CHAN_LFE,
++    AOUT_CHAN_REARLEFT, AOUT_CHAN_REARRIGHT, AOUT_CHAN_REARCENTER,
++    AOUT_CHAN_MIDDLELEFT, AOUT_CHAN_MIDDLERIGHT, 0
+ };
+ 
+ static const int pi_channels_maps[9] =
+@@ -473,6 +492,12 @@ static int SetOutputType(decoder_t *p_dec, DWORD stream_id, IMFMediaType **resul
+         p_dec->fmt_out.i_codec = vlc_fourcc_GetCodecAudio(fourcc, p_dec->fmt_out.audio.i_bitspersample);
+ 
+         p_dec->fmt_out.audio.i_physical_channels = pi_channels_maps[p_dec->fmt_out.audio.i_channels];
++
++        /* Without this a 5.1 AAC reaches the output with its centre and LFE where the rear speakers go. */
++        p_sys->chans_to_reorder =
++            aout_CheckChannelReorder(pi_channels_wave, NULL,
++                                     p_dec->fmt_out.audio.i_physical_channels,
++                                     p_sys->chan_table);
+     }
+ 
+     *result = output_media_type;
+@@ -751,7 +776,13 @@ static int ProcessOutputStream(decoder_t *p_dec, DWORD stream_id)
+         if (p_dec->fmt_in.i_cat == VIDEO_ES)
+             CopyPackedBufferToPicture(picture, buffer_start);
+         else
++        {
+             memcpy(aout_buffer->p_buffer, buffer_start, total_length);
++            if (p_sys->chans_to_reorder)
++                aout_ChannelReorder(aout_buffer->p_buffer, total_length,
++                                    p_dec->fmt_out.audio.i_channels,
++                                    p_sys->chan_table, p_dec->fmt_out.i_codec);
++        }
+ 
+         hr = IMFMediaBuffer_Unlock(output_media_buffer);
+         IMFSample_Release(output_media_buffer);

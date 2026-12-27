@@ -143,7 +143,7 @@ find "$OUT/install" -name '*.dll' -exec "$STRIP" --strip-unneeded {} +
 # VLC 3.0.23's SSE2 conversion from I420 to UYVY writes out of bounds when the visible width is not
 # a multiple of eight, and took the whole application down on an 854-wide video. Without it VLC
 # picks the MMX one, which converts the same widths; the ARM64 tree never had an SSE2 variant.
-# LibVlc.targets withholds it as well, for a payload built before this line existed.
+# LibVlcPayloadTests fails a package that carries it.
 find "$OUT/install" -name 'libi420_yuy2_sse2_plugin.dll' -print -delete
 
 # The HRTF data the headphone spatialiser reads; VideoLAN's package ships it next to the DLLs.
